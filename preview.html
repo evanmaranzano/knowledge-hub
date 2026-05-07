@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>知行社小程序交互原型</title>
+<style>
+:root{
+  --green:#2fb67d;
+  --green-dark:#1e8e61;
+  --green-soft:#eaf8f1;
+  --orange:#ffb74a;
+  --blue:#4f9df7;
+  --red:#ff5b5b;
+  --bg:#f5f7f8;
+  --card:#ffffff;
+  --text:#17202a;
+  --sub:#7d8790;
+  --line:#edf0f2;
+  --shadow:0 10px 30px rgba(31,45,61,.08);
+  --radius:22px;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#f1f6f4,#f7f7f4);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  color:var(--text);
+}
+.prototype-wrap{
+  width:430px;
+  height:900px;
+  border-radius:42px;
+  background:#fff;
+  box-shadow:0 28px 80px rgba(0,0,0,.16);
+  overflow:hidden;
+  position:relative;
+  border:1px solid rgba(220,226,230,.9);
+}
+.status-bar{
+  height:40px;
+  padding:14px 26px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  font-weight:700;
+  font-size:15px;
+  background:#fff;
+  position:relative;
+  z-index:20;
+}
+.signal{display:flex;gap:5px;align-items:center;font-size:14px;}
+.signal span{display:inline-block;}
+.app{
+  height:860px;
+  position:relative;
+  background:var(--bg);
+  overflow:hidden;
+}
+.page{
+  height:100%;
+  overflow-y:auto;
+  padding:18px 18px 96px;
+  animation:fade .18s ease;
+}
+.page.sub{
+  padding-bottom:28px;
+}
+@keyframes fade{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page::-webkit-scrollbar{width:0;}
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:16px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.logo{
+  width:38px;height:38px;border-radius:14px;
+  background:linear-gradient(135deg,#52c998,#2fae7b);
+  display:grid;place-items:center;color:#fff;font-size:22px;
+  box-shadow:0 8px 18px rgba(47,182,125,.25);
+}
+.brand-title{font-size:25px;font-weight:800;letter-spacing:.3px;}
+.brand-sub{font-size:12px;color:var(--sub);margin-top:2px;}
+.icon-btn{
+  width:38px;height:38px;border-radius:16px;background:#fff;
+  display:grid;place-items:center;border:1px solid var(--line);box-shadow:var(--shadow);
+  cursor:pointer;position:relative;font-size:18px;
+}
+.dot{position:absolute;right:7px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--red);}
+.search-bar{
+  height:52px;
+  border-radius:22px;
+  background:#f0f2f4;
+  display:flex;align-items:center;
+  padding:0 16px;
+  color:var(--sub);
+  gap:9px;
+  cursor:pointer;
+  margin-bottom:16px;
+  font-size:15px;
+}
+.banner{
+  height:160px;
+  border-radius:24px;
+  padding:25px 22px;
+  color:#174b35;
+  background:
+    radial-gradient(circle at 85% 30%,rgba(255,255,255,.88) 0 18%,rgba(255,255,255,0) 20%),
+    linear-gradient(120deg,#eaf4df 0%,#f7f2e3 55%,#d4e9d8 100%);
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+}
+.banner:after{
+  content:"";
+  position:absolute;right:18px;bottom:10px;width:150px;height:100px;
+  background:linear-gradient(135deg,#fff,#dceadc);
+  border-radius:22px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.03),0 18px 35px rgba(70,92,74,.16);
+  transform:rotate(-2deg);
+}
+.banner h1{margin:0 0 10px;font-size:25px;line-height:1.2;position:relative;z-index:1;}
+.banner p{margin:0 0 18px;color:#406454;font-size:14px;position:relative;z-index:1;}
+.btn{
+  border:none;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:700;
+  background:var(--green);color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(47,182,125,.22);
+}
+.btn.outline{background:#fff;color:var(--green);border:1px solid rgba(47,182,125,.35);box-shadow:none;}
+.btn.light{background:var(--green-soft);color:var(--green-dark);box-shadow:none;}
+.btn.gray{background:#f1f3f5;color:#55616c;box-shadow:none;}
+.btn.red{background:#fff1f1;color:#e84b4b;box-shadow:none;border:1px solid #ffd2d2;}
+.btn.full{width:100%;height:48px;font-size:16px;}
+.section-title{
+  display:flex;justify-content:space-between;align-items:center;margin:18px 2px 12px;
+  font-size:20px;font-weight:800;
+}
+.more{font-size:13px;color:var(--sub);font-weight:500;cursor:pointer;}
+.quick{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:#fff;border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;
+}
+.quick .q{
+  height:112px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;cursor:pointer;
+}
+.q-icon{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:19px;}
+.q b{font-size:17px;}
+.q span{font-size:12px;color:var(--sub);}
+.list{display:flex;flex-direction:column;gap:12px;}
+.card{
+  background:#fff;border-radius:22px;padding:15px;box-shadow:var(--shadow);border:1px solid rgba(237,240,242,.75);
+}
+.post-card{
+  display:grid;grid-template-columns:1fr 108px;gap:13px;cursor:pointer;
+}
+.post-title{font-size:18px;font-weight:800;line-height:1.35;margin-bottom:7px;}
+.post-desc{font-size:13px;color:#6f7c86;line-height:1.55;margin-bottom:12px;}
+.meta{display:flex;align-items:center;gap:7px;color:#8a949e;font-size:12px;}
+.avatar{
+  width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#d7eadf,#7dcaa7);
+  display:grid;place-items:center;font-size:13px;overflow:hidden;
+}
+.thumb{
+  height:100px;border-radius:16px;background:linear-gradient(135deg,#e7eadf,#b8d5c0);
+  position:relative;overflow:hidden;
+}
+.thumb.book:before{content:"";position:absolute;left:18px;top:38px;width:70px;height:38px;border-radius:6px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.03);}
+.thumb.ai{background:linear-gradient(135deg,#e7f3ee,#b8d5c5);}
+.thumb.ai:before{content:"AI";position:absolute;left:30px;top:30px;font-size:34px;font-weight:900;color:#2fb67d;}
+.thumb.note{background:linear-gradient(135deg,#f3eadc,#d8bea0);}
+.thumb.note:before{content:"✍";position:absolute;left:36px;top:25px;font-size:38px;color:#8b6b46;}
+.bottom-nav{
+  height:82px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  position:absolute;bottom:0;left:0;right:0;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  z-index:30;
+  box-shadow:0 -8px 30px rgba(31,45,61,.08);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  color:#66717b;cursor:pointer;font-size:12px;
+}
+.nav-icon{font-size:24px;line-height:1;}
+.nav-item.active{color:var(--green);font-weight:700;}
+.nav-item.publish .nav-icon{
+  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  background:var(--green);color:#fff;font-size:32px;box-shadow:0 8px 18px rgba(47,182,125,.32);
+  margin-top:-26px;
+}
+.nav-item.publish.active .nav-icon{background:var(--green-dark);}
+.topbar{
+  height:54px;display:flex;align-items:center;justify-content:center;position:relative;margin:-6px -4px 16px;
+  font-size:21px;font-weight:800;
+}
+.back{position:absolute;left:0;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;font-size:26px;}
+.right-action{position:absolute;right:2px;color:var(--green);font-size:15px;cursor:pointer;font-weight:700;}
+.tabs{display:flex;gap:10px;margin:8px 0 16px;overflow:auto;padding-bottom:2px;}
+.tabs::-webkit-scrollbar{height:0;}
+.tab{
+  padding:10px 18px;border-radius:999px;background:#f0f2f4;color:#6d7781;white-space:nowrap;cursor:pointer;font-weight:700;
+}
+.tab.active{background:var(--green);color:#fff;}
+.segment{
+  display:grid;grid-template-columns:repeat(3,1fr);background:#f4f6f7;border-radius:999px;padding:4px;margin:8px 0 16px;
+}
+.segment span{text-align:center;padding:10px;border-radius:999px;color:#66717b;cursor:pointer;}
+.segment span.active{background:var(--green);color:white;font-weight:700;}
+.form-card{background:#fff;border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px;}
+.input,textarea,select{
+  width:100%;border:1px solid #e2e7ea;border-radius:16px;padding:13px 14px;font-size:15px;outline:none;background:#fff;color:var(--text);
+  font-family:inherit;
+}
+textarea{min-height:160px;resize:none;line-height:1.6;}
+.label{font-size:14px;font-weight:800;margin:12px 0 8px;}
+.actions{display:flex;gap:10px;margin-top:14px;}
+.actions .btn{flex:1;}
+.publish-menu .row, .menu .row{
+  display:flex;align-items:center;gap:14px;padding:16px;border-bottom:1px solid var(--line);cursor:pointer;
+}
+.publish-menu .row:last-child,.menu .row:last-child{border-bottom:none;}
+.row-icon{
+  width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:24px;background:var(--green-soft);color:var(--green);
+}
+.row-main{flex:1;}
+.row-title{font-size:18px;font-weight:800;margin-bottom:4px;}
+.row-sub{font-size:13px;color:var(--sub);}
+.chev{color:#98a1aa;font-size:24px;}
+.profile{
+  background:linear-gradient(135deg,#eef8f1,#fff);
+  border-radius:24px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px;
+}
+.profile-top{display:flex;align-items:center;gap:15px;margin-bottom:20px;}
+.avatar.big{width:76px;height:76px;font-size:34px;border:4px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.08);}
+.level{font-size:13px;background:var(--green-soft);color:var(--green-dark);padding:4px 9px;border-radius:999px;font-weight:800;margin-left:7px;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:1px solid var(--line);padding-top:15px;}
+.stats b{font-size:25px;}
+.stats span{display:block;color:var(--sub);font-size:12px;margin-top:4px;}
+.detail-article{
+  background:#fff;border-radius:24px;padding:18px;box-shadow:var(--shadow);
+}
+.detail-article h1{font-size:25px;line-height:1.3;margin:6px 0 14px;}
+.hero{
+  height:210px;border-radius:22px;background:linear-gradient(135deg,#d9e6d7,#b6cda8);
+  margin:16px 0;position:relative;overflow:hidden;
+}
+.hero:before{content:"KEEP LEARNING";position:absolute;left:42px;top:52px;color:#fff;font-size:26px;font-weight:900;opacity:.86;transform:rotate(-8deg);}
+.hero:after{content:"";position:absolute;right:28px;bottom:28px;width:170px;height:70px;background:#fff;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.12);}
+.article-text{font-size:16px;line-height:1.85;color:#2d3742;}
+.sticky-actions{
+  position:sticky;bottom:0;background:rgba(255,255,255,.98);border-radius:24px 24px 0 0;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 8px 0;margin:12px -8px 0;
+}
+.action-btn{text-align:center;padding:10px 4px;border-radius:14px;cursor:pointer;color:#4c5862;font-size:13px;}
+.action-btn.active{color:var(--green);background:var(--green-soft);font-weight:800;}
+.comment{
+  display:grid;grid-template-columns:38px 1fr;gap:10px;margin-bottom:16px;
+}
+.comment-body{font-size:14px;line-height:1.55;}
+.comment-name{font-weight:800;margin-bottom:4px;}
+.comment-time{font-size:12px;color:var(--sub);margin-left:6px;font-weight:400;}
+.reply{
+  background:#f6f8f8;border-radius:14px;padding:10px;margin-top:8px;color:#43505b;
+}
+.comment-input{
+  display:flex;gap:8px;position:sticky;bottom:0;background:#fff;padding:10px 0;
+}
+.comment-input input{flex:1;border:0;background:#f1f3f5;border-radius:999px;padding:0 16px;}
+.search-head{display:grid;grid-template-columns:42px 1fr 54px;gap:8px;align-items:center;margin-bottom:18px;}
+.search-input{
+  background:#f0f2f4;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 14px;height:46px;
+}
+.search-input input{border:0;background:transparent;outline:0;font-size:16px;width:100%;font-family:inherit;}
+.message-card{display:grid;grid-template-columns:46px 1fr 78px;gap:12px;align-items:center;cursor:pointer;}
+.mini-thumb{height:58px;border-radius:13px;background:linear-gradient(135deg,#e3eadf,#c8dabb);}
+.badge{padding:4px 8px;border-radius:999px;background:var(--green-soft);color:var(--green-dark);font-size:12px;font-weight:800;display:inline-block;}
+.empty{padding:30px;text-align:center;color:var(--sub);}
+.toast{
+  position:absolute;left:50%;bottom:96px;transform:translateX(-50%);
+  background:rgba(23,32,42,.92);color:#fff;border-radius:999px;padding:10px 18px;font-size:13px;z-index:99;
+  opacity:0;pointer-events:none;transition:.2s;
+}
+.toast.show{opacity:1;bottom:108px;}
+.login-overlay{
+  position:absolute;inset:0;z-index:100;background:linear-gradient(180deg,#ffffff,#eef8f1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px;text-align:center;
+}
+.login-logo{
+  width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,#52c998,#2fae7b);
+  display:grid;place-items:center;color:#fff;font-size:48px;margin-bottom:18px;box-shadow:0 14px 35px rgba(47,182,125,.25);
+}
+.login-overlay h1{font-size:32px;margin:0 0 8px;}
+.login-overlay p{color:var(--sub);line-height:1.7;margin-bottom:28px;}
+.notice{
+  background:#f0faf5;border-radius:20px;padding:15px;color:#35624d;line-height:1.7;font-size:13px;text-align:left;margin:18px 0;
+}
+@media(max-width:500px){
+  body{align-items:stretch;background:#fff;}
+  .prototype-wrap{width:100vw;height:100vh;border-radius:0;border:0;}
+  .app{height:calc(100vh - 40px);}
+}
+</style>
+</head>
+<body>
+<div class="prototype-wrap">
+  <div class="status-bar">
+    <div>9:41</div>
+    <div class="signal"><span>▮▮▮</span><span>⌁</span><span>▭</span></div>
+  </div>
+  <div id="app" class="app"></div>
+  <div id="toast" class="toast">操作成功</div>
+</div>
+
+<script>
+const state = {
+  user: {name:"星球用户", level:"LV.3"},
+  current:"home",
+  previous:"home",
+  navStack: [],
+  activeSearch:"学习方法",
+  likes:{},
+  collected:{1:true,4:true},
+  messagesUnread:6,
+  posts:[
+    {id:1,title:"如何高效学习一项新技能？",desc:"分享我的学习方法和习惯，希望能帮助你建立属于自己的学习系统。",author:"星球助手",time:"2 小时前",cat:"学习方法",type:"文章",views:1280,likes:256,comments:78,thumb:"book",status:"已发布"},
+    {id:2,title:"AI 时代的个人成长路径",desc:"在快速变化的时代，如何构建可持续的学习和成长体系，分享我的思考与实践。",author:"林知远",time:"昨天",cat:"AI工具",type:"文章",views:982,likes:193,comments:56,thumb:"ai",status:"已发布"},
+    {id:3,title:"打造高质量笔记的方法与工具",desc:"好笔记让知识沉淀为资产，分享我常用的笔记方法和工具清单。",author:"小满",time:"2 天前",cat:"读书笔记",type:"文章",views:756,likes:142,comments:34,thumb:"note",status:"已发布"},
+    {id:4,title:"深度思考的 5 个训练方法",desc:"为什么深度思考稀缺？如何在碎片化时代培养深度思考能力？",author:"知行小编",time:"3 天前",cat:"自我提升",type:"专区",views:632,likes:118,comments:31,thumb:"book",status:"已发布"},
+    {id:5,title:"番茄工作法的实践与改进",desc:"记录我使用番茄工作法的经验和改进思路，提升专注力与效率。",author:"星球用户",time:"草稿",cat:"时间管理",type:"文章",views:0,likes:0,comments:0,thumb:"note",status:"草稿"}
+  ],
+  drafts:[
+    {id:101,title:"我常用的 AI 工具清单",desc:"整理了提升学习、写作和效率的 AI 工具，持续更新中。",time:"最后修改：2024-05-17 09:08"},
+    {id:102,title:"如何建立早起习惯？",desc:"从目标、环境和奖励机制三个方面拆解早起习惯。",time:"最后修改：2024-05-19 16:22"}
+  ],
+  comments:[
+    {name:"林知远",time:"1 小时前",body:"写得太好了！这套方法我刚好用在学编程上，已经看到效果了 👍",reply:"很高兴对你有帮助，继续加油！💪"},
+    {name:"小满",time:"2 小时前",body:"拆解知识结构这个部分特别受用，我以前总是学着学着就乱了。"},
+    {name:"书海拾贝",time:"3 小时前",body:"请问作者有推荐的笔记工具吗？想更好地输出和复盘。"}
+  ],
+  history:[1,2,3]
+};
+
+function $(id){return document.getElementById(id);}
+function toast(msg="操作成功"){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1500);
+}
+function setPage(name, data = {}, options = {}){
+  const replace = options.replace === true;
+  const from = state.current;
+  const isSamePage = from === name;
+  const isMainTarget = ["home","publish","my"].includes(name);
+
+  if (!replace && !isSamePage && from) {
+    state.navStack.push({ page: from, data: state.lastData || {} });
+  }
+
+  // 通过底部 Tab 或主动跳回主页面时，清空历史栈
+  if (isMainTarget && options.keepStack !== true) {
+    state.navStack = [];
+  }
+
+  state.previous = from;
+  state.current = name;
+  state.lastData = data || {};
+  render(data);
+}
+
+function goBack(){
+  if (state.navStack.length > 0) {
+    const last = state.navStack.pop();
+    state.current = last.page;
+    state.lastData = last.data || {};
+    render(last.data || {});
+  } else {
+    // 没有历史时回到首页，防止卡在子页面
+    state.current = "home";
+    state.lastData = {};
+    render();
+  }
+}
+
+function switchTab(name){
+  state.navStack = [];
+  state.previous = state.current;
+  state.current = name;
+  state.lastData = {};
+  render();
+}
+
+function postById(id){return state.posts.find(p=>p.id===id) || state.posts[0];}
+function isMain(){return ["home","publish","my"].includes(state.current);}
+function appShell(content, nav=true){
+  return `<div class="page ${nav?'':'sub'}">${content}</div>${nav?bottomNav():''}`;
+}
+function bottomNav(){
+  return `<div class="bottom-nav">
+    <div class="nav-item ${state.current==='home'?'active':''}" onclick="switchTab('home')"><div class="nav-icon">⌂</div><div>首页</div></div>
+    <div class="nav-item publish ${state.current==='publish'?'active':''}" onclick="switchTab('publish')"><div class="nav-icon">＋</div><div>发布</div></div>
+    <div class="nav-item ${state.current==='my'?'active':''}" onclick="switchTab('my')"><div class="nav-icon">♙</div><div>我的</div></div>
+  </div>`;
+}
+function header(title="知行社", sub="连接知识 · 启发成长"){
+  return `<div class="header">
+    <div class="brand">
+      <div class="logo">☘</div>
+      <div><div class="brand-title">${title}</div><div class="brand-sub">${sub}</div></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div class="icon-btn" onclick="setPage('messages')">🔔${state.messagesUnread?'<i class="dot"></i>':''}</div>
+      <div class="icon-btn" onclick="switchTab('my')">👤</div>
+    </div>
+  </div>`;
+}
+function topbar(title,right="",back=true){
+  return `<div class="topbar">${back?'<div class="back" onclick="goBack()">‹</div>':''}${title}${right?`<div class="right-action">${right}</div>`:''}</div>`;
+}
+function postCard(p){
+  return `<div class="card post-card" onclick="setPage('detail',{id:${p.id}})">
+    <div>
+      <div class="post-title">${p.title}</div>
+      <div class="post-desc">${p.desc}</div>
+      <div class="meta"><span class="avatar">👤</span>${p.author}<span>·</span><span>${p.time}</span></div>
+    </div>
+    <div class="thumb ${p.thumb}"></div>
+  </div>`;
+}
+function homePage(){
+  return appShell(`
+    ${header()}
+    <div class="search-bar" onclick="setPage('search')">🔍 <span>搜索帖子、专区或内容</span></div>
+    <div class="banner">
+      <h1>深度思考，<br/>共同成长</h1>
+      <p>与优秀的人一起，探索知识的边界</p>
+      <button class="btn" onclick="setPage('zones')">了解专区</button>
+    </div>
+    <div class="quick">
+      <div class="q" onclick="setPage('forum')"><div class="q-icon" style="background:var(--green)">💬</div><b>论坛</b><span>交流讨论</span></div>
+      <div class="q" onclick="setPage('zones')"><div class="q-icon" style="background:var(--orange)">◆</div><b>专区</b><span>精选内容</span></div>
+      <div class="q" onclick="setPage('search')"><div class="q-icon" style="background:var(--blue)">★</div><b>头条</b><span>最新动态</span></div>
+    </div>
+    <div class="section-title"><span>推荐内容</span><span class="more" onclick="setPage('forum')">更多 ›</span></div>
+    <div class="list">${state.posts.filter(p=>p.status==="已发布").slice(0,4).map(postCard).join("")}</div>
+  `);
+}
+function searchPage(){
+  const results = state.posts.filter(p=>p.status==="已发布" && (p.title.includes(state.activeSearch) || p.desc.includes(state.activeSearch) || p.cat.includes(state.activeSearch) || state.activeSearch==="学习方法"));
+  return appShell(`
+    <div class="search-head">
+      <div class="back" style="position:static" onclick="switchTab('home')">‹</div>
+      <div class="search-input">🔍 <input id="searchInput" value="${state.activeSearch}" onkeydown="if(event.key==='Enter') doSearch()"/><span onclick="clearSearch()">✕</span></div>
+      <div style="color:var(--green);font-weight:800;cursor:pointer" onclick="doSearch()">搜索</div>
+    </div>
+    <div class="section-title"><span>热门搜索</span></div>
+    <div class="tabs">
+      ${["学习方法","时间管理","AI工具","读书笔记","自我提升"].map(t=>`<span class="tab ${state.activeSearch===t?'active':''}" onclick="state.activeSearch='${t}';render()">${t}</span>`).join("")}
+    </div>
+    <div style="display:flex;justify-content:space-between;color:var(--sub);margin:20px 4px 12px;font-size:14px">
+      <span>找到 ${results.length*32||128} 篇相关内容</span><span>最新⌄</span>
+    </div>
+    <div class="list">${(results.length?results:state.posts.filter(p=>p.status==="已发布")).map(postCard).join("")}</div>
+  `,false);
+}
+function doSearch(){
+  const input=$("searchInput");
+  state.activeSearch = input.value.trim() || "学习方法";
+  render();
+}
+function clearSearch(){
+  state.activeSearch="";
+  render();
+}
+function forumPage(){
+  return appShell(`
+    ${topbar("论坛","",true)}
+    <div class="segment"><span class="active">推荐</span><span>最新</span><span>关注</span></div>
+    <div class="tabs"><span class="tab active">📖 学习</span><span class="tab">💼 职场</span><span class="tab">✨ AI</span><span class="tab">📚 读书</span></div>
+    <div class="list">${state.posts.filter(p=>p.status==="已发布").map(postCard).join("")}</div>
+  `,false);
+}
+function zonesPage(){
+  const zones=[
+    ["高效学习研究所","掌握科学学习方法，提升学习效率","12.3万 成员","book"],
+    ["AI 实战研究所","探索 AI 工具与应用，解决实际问题","8.7万 成员","ai"],
+    ["读书笔记专区","记录书籍精华，沉淀思考与收获","15.6万 成员","note"],
+    ["职场进阶专区","提升职场能力，实现职业进阶","11.2万 成员","book"],
+    ["创作工具箱","分享实用工具，提升创作效率","6.9万 成员","ai"],
+    ["个人成长营","建立成长系统，成为更好的自己","9.4万 成员","note"]
+  ];
+  return appShell(`
+    ${topbar("专区","",true)}
+    <div class="search-bar">🔍 <span>搜索专区</span></div>
+    <div class="tabs"><span class="tab active">学习成长</span><span class="tab">职场发展</span><span class="tab">科技前沿</span><span class="tab">读书写作</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      ${zones.map(z=>`<div class="card" onclick="setPage('forum')">
+        <div class="thumb ${z[3]}" style="height:120px;margin-bottom:12px"></div>
+        <div class="post-title" style="font-size:17px">${z[0]}</div>
+        <div class="post-desc">${z[1]}</div>
+        <div class="meta">👥 ${z[2]}</div>
+        <button class="btn outline full" style="height:40px;margin-top:12px">进入专区</button>
+      </div>`).join("")}
+    </div>
+  `,false);
+}
+function detailPage(data={}){
+  const p=postById(data.id||1);
+  state.history = [p.id, ...state.history.filter(id=>id!==p.id)].slice(0,6);
+  const liked=!!state.likes[p.id];
+  const collected=!!state.collected[p.id];
+  return appShell(`
+    ${topbar("内容详情","⇧",true)}
+    <div class="detail-article">
+      <h1>${p.title}</h1>
+      <div class="meta"><span class="avatar">👤</span><b>${p.author}</b><span>${p.time}</span><span class="badge">${p.cat}</span></div>
+      <div class="hero"></div>
+      <div class="article-text">
+        <p>学习新技能的关键，不在于投入多少时间，而在于是否有一套清晰可执行的学习系统。一个好的系统，能帮你少走弯路，持续进步。</p>
+        <p>首先，明确目标与应用场景。知道“为什么学”和“学完要做什么”，能让你在遇到困难时更有动力坚持下去。</p>
+        <p>其次，拆解知识结构，建立学习路径。将大目标拆解为可执行的小任务，按顺序逐步攻克，能显著降低学习门槛。</p>
+      </div>
+      <div class="sticky-actions">
+        <div class="action-btn ${liked?'active':''}" onclick="toggleLike(${p.id})">👍 点赞</div>
+        <div class="action-btn ${collected?'active':''}" onclick="toggleCollect(${p.id})">⭐ 收藏</div>
+        <div class="action-btn" onclick="scrollToComments()">💬 评论</div>
+        <div class="action-btn active" onclick="toast('已生成分享卡片')">✎ 写评论</div>
+      </div>
+    </div>
+    <div id="comments" class="section-title"><span>评论区（${state.comments.length}）</span><span class="more">最热　最新</span></div>
+    <div class="card">
+      ${state.comments.map(c=>`<div class="comment">
+        <div class="avatar">👤</div>
+        <div class="comment-body"><div class="comment-name">${c.name}<span class="comment-time">${c.time}</span></div>${c.body}${c.reply?`<div class="reply"><b>星球助手（作者）</b>：${c.reply}</div>`:''}</div>
+      </div>`).join("")}
+      <div class="comment-input">
+        <input id="commentText" placeholder="写下你的评论..."/>
+        <button class="btn" onclick="addComment()">发表</button>
+      </div>
+    </div>
+  `,false);
+}
+function scrollToComments(){
+  const el=document.getElementById("comments"); if(el) el.scrollIntoView({behavior:"smooth"});
+}
+function addComment(){
+  const input=$("commentText");
+  const v=input.value.trim();
+  if(!v){toast("请输入评论内容");return;}
+  state.comments.unshift({name:"星球用户",time:"刚刚",body:v});
+  toast("评论已发布");
+  render();
+}
+function toggleLike(id){
+  state.likes[id]=!state.likes[id];
+  toast(state.likes[id]?"已点赞":"已取消点赞");
+  render({id});
+}
+function toggleCollect(id){
+  state.collected[id]=!state.collected[id];
+  toast(state.collected[id]?"已收藏":"已取消收藏");
+  render({id});
+}
+function messagesPage(){
+  const items=[
+    ["有人评论了你的帖子","小满：这个方法很实用，感谢分享！","如何高效学习一项新技能？","2分钟前","💬",1],
+    ["有人回复了你的评论","林知远 回复你：非常赞同你的观点，我也有类似经历。","AI 时代的个人成长路径","15分钟前","💬",2],
+    ["你的内容被点赞","星球助手 赞了你的帖子","AI 时代的个人成长路径","昨天 18:45","❤️",2],
+    ["系统发布社区公告","社区将在本周六凌晨进行系统维护，期间部分功能可能受到影响。","系统通知","昨天 12:00","🔔",1],
+    ["你的评论被点赞","小满 赞了你的评论","打造高质量笔记的方法与工具","3天前","❤️",3]
+  ];
+  return appShell(`
+    ${topbar("消息中心","",true)}
+    <div class="segment"><span class="active">评论与回复</span><span>点赞</span><span>系统通知</span></div>
+    <div class="list">
+      ${items.map((m,i)=>`<div class="card message-card" onclick="state.messagesUnread=Math.max(0,state.messagesUnread-1);setPage('detail',{id:${m[5]}})">
+        <div class="avatar big" style="width:46px;height:46px;font-size:20px">${m[4]}</div>
+        <div><div class="post-title" style="font-size:17px">${m[0]}</div><div class="post-desc" style="margin-bottom:5px">${m[1]}</div><div class="meta">${m[2]}</div></div>
+        <div><div style="font-size:12px;color:var(--sub);text-align:right">${m[3]}</div><div class="mini-thumb"></div>${i<3?'<span class="dot" style="position:static;float:right;margin-top:-60px"></span>':''}</div>
+      </div>`).join("")}
+    </div>
+  `,false);
+}
+function publishPage(mode="menu"){
+  if(mode==="form") return publishForm();
+  if(mode==="drafts") return draftsPage();
+  return appShell(`
+    ${header("知行社","发布")}
+    <h1 style="font-size:36px;margin:28px 4px 5px;color:#194b35">发布</h1>
+    <p style="color:var(--sub);margin:0 4px 24px">分享你的想法和见解</p>
+    <div class="form-card publish-menu">
+      <div class="row" onclick="setPage('publishForm')"><div class="row-icon">✎</div><div class="row-main"><div class="row-title">发帖子</div><div class="row-sub">分享观点、经验和见解</div></div><div class="chev">›</div></div>
+      <div class="row" onclick="setPage('publishForm')"><div class="row-icon" style="background:#eaf4ff;color:#4f9df7">🖼</div><div class="row-main"><div class="row-title">上传图片</div><div class="row-sub">分享图片内容</div></div><div class="chev">›</div></div>
+      <div class="row" onclick="setPage('publishForm')"><div class="row-icon" style="background:#fff4df;color:#ef9c2f">📄</div><div class="row-main"><div class="row-title">发布文件</div><div class="row-sub">上传资料与附件</div></div><div class="chev">›</div></div>
+      <div class="row" onclick="setPage('drafts')"><div class="row-icon" style="background:#fff4df;color:#ef9c2f">🗂</div><div class="row-main"><div class="row-title">草稿箱</div><div class="row-sub">查看和管理你的草稿</div></div><div class="chev">›</div></div>
+    </div>
+    <div class="notice"><b>发布须知</b><br/>• 请发布积极、真实、原创的内容<br/>• 尊重他人，文明交流，禁止恶意攻击<br/>• 遵守相关法律法规，不发布违规内容</div>
+  `);
+}
+function publishForm(){
+  return appShell(`
+    ${topbar("发布内容","草稿箱",true)}
+    <div class="tabs"><span class="tab active">发帖子</span><span class="tab">提问题</span><span class="tab">写文章</span><span class="tab">发活动</span></div>
+    <div class="form-card">
+      <div class="label">标题</div><input id="postTitle" class="input" placeholder="请输入帖子标题（5-100字）"/>
+      <div class="label">正文</div><textarea id="postBody" placeholder="分享你的见解、经验和思考..."></textarea>
+      <div class="label">选择分类</div><select id="postCat"><option>学习方法</option><option>AI工具</option><option>读书笔记</option><option>时间管理</option></select>
+      <div class="actions"><button class="btn outline" onclick="saveDraft()">存草稿</button><button class="btn" onclick="publishPost()">发布</button></div>
+    </div>
+  `,false);
+}
+function saveDraft(){
+  const t=$("postTitle").value.trim()||"未命名草稿";
+  const b=$("postBody").value.trim()||"暂无正文内容";
+  state.drafts.unshift({id:Date.now(),title:t,desc:b.slice(0,45),time:"刚刚保存"});
+  toast("已保存到草稿箱");
+  setPage("drafts");
+}
+function publishPost(){
+  const t=$("postTitle").value.trim();
+  if(!t){toast("请先填写标题");return;}
+  const b=$("postBody").value.trim()||"这是一篇新发布的内容。";
+  const cat=$("postCat").value;
+  const id=Date.now();
+  state.posts.unshift({id,title:t,desc:b.slice(0,55),author:"星球用户",time:"刚刚",cat,type:"文章",views:0,likes:0,comments:0,thumb:"book",status:"已发布"});
+  toast("发布成功");
+  setPage("detail",{id});
+}
+function draftsPage(){
+  return appShell(`
+    ${topbar("草稿箱","管理",true)}
+    <div class="list">
+      ${state.drafts.map(d=>`<div class="card">
+        <div class="post-title">${d.title}</div>
+        <div class="post-desc">${d.desc}</div>
+        <div class="meta">${d.time}<span class="badge">未发布</span></div>
+        <div class="actions"><button class="btn outline" onclick="setPage('publishForm')">继续编辑</button><button class="btn gray" onclick="deleteDraft(${d.id})">删除</button></div>
+      </div>`).join("")}
+    </div>
+  `,false);
+}
+function deleteDraft(id){
+  state.drafts=state.drafts.filter(d=>d.id!==id);
+  toast("草稿已删除");
+  render();
+}
+function myPage(){
+  return appShell(`
+    ${header()}
+    <div class="profile">
+      <div class="profile-top"><div class="avatar big">👤</div><div><div style="font-size:24px;font-weight:900">${state.user.name}<span class="level">${state.user.level}</span></div><div style="color:var(--sub);margin-top:6px">持续学习，知行合一。</div></div></div>
+      <div class="stats"><div><b>${state.posts.length}</b><span>我的帖子</span></div><div><b>${Object.values(state.likes).filter(Boolean).length+36}</b><span>收到的赞</span></div><div><b>${Object.values(state.collected).filter(Boolean).length}</b><span>我的收藏</span></div></div>
+    </div>
+    <div class="form-card menu">
+      <div class="row" onclick="setPage('myPosts')"><div class="row-icon">💬</div><div class="row-main"><div class="row-title">我的帖子</div></div><div class="chev">›</div></div>
+      <div class="row" onclick="setPage('favorites')"><div class="row-icon" style="background:#fff4df;color:#ef9c2f">⭐</div><div class="row-main"><div class="row-title">我的收藏</div></div><div class="chev">›</div></div>
+      <div class="row" onclick="setPage('history')"><div class="row-icon" style="background:#eaf4ff;color:#4f9df7">🕘</div><div class="row-main"><div class="row-title">浏览记录</div></div><div class="chev">›</div></div>
+      <div class="row" onclick="toast('下载管理暂无文件')"><div class="row-icon">⬇</div><div class="row-main"><div class="row-title">下载管理</div></div><div class="chev">›</div></div>
+    </div>
+    <div class="form-card menu">
+      <div class="row" onclick="setPage('settings')"><div class="row-icon" style="background:#f0f2f4;color:#8a949e">⚙</div><div class="row-main"><div class="row-title">设置</div></div><div class="chev">›</div></div>
+      <div class="row" onclick="setPage('feedback')"><div class="row-icon" style="background:#f0f2f4;color:#8a949e">?</div><div class="row-main"><div class="row-title">帮助与反馈</div></div><div class="chev">›</div></div>
+    </div>
+  `);
+}
+function myPostsPage(){
+  const mine=state.posts.filter(p=>p.author==="星球用户" || p.status==="草稿").concat(state.drafts.map(d=>({id:d.id,title:d.title,desc:d.desc,time:d.time,thumb:"ai",status:"草稿",views:0,likes:0,comments:0})));
+  return appShell(`
+    ${topbar("我的帖子","+ 新建帖子",true)}
+    <div class="segment"><span class="active">全部(${mine.length})</span><span>已发布</span><span>草稿</span></div>
+    <div class="list">
+      ${mine.map(p=>`<div class="card">
+        <span class="badge" style="${p.status==='草稿'?'background:#fff4df;color:#ef9c2f':''}">${p.status}</span>
+        <div class="post-card" style="box-shadow:none;border:0;padding:0;margin-top:8px;grid-template-columns:1fr 110px">
+          <div><div class="post-title">${p.title}</div><div class="post-desc">${p.desc}</div><div class="meta">${p.time||"刚刚"}　👁 ${p.views||0}　👍 ${p.likes||0}　💬 ${p.comments||0}</div></div>
+          <div class="thumb ${p.thumb||'book'}"></div>
+        </div>
+        <div class="actions"><button class="btn outline" onclick="setPage('detail',{id:${p.id}})">查看</button><button class="btn gray" onclick="setPage('publishForm')">编辑</button><button class="btn red" onclick="toast('已删除')">删除</button></div>
+      </div>`).join("")}
+    </div>
+  `,false);
+}
+function favoritesPage(){
+  const favs=state.posts.filter(p=>state.collected[p.id]);
+  return appShell(`
+    ${topbar("我的收藏","",true)}
+    <div class="segment"><span class="active">全部</span><span>文章</span><span>文件</span></div>
+    <div class="list">
+      ${favs.length?favs.map(p=>`<div class="card post-card" onclick="setPage('detail',{id:${p.id}})">
+        <div class="thumb ${p.thumb}"></div>
+        <div><span class="badge">${p.type}</span><div class="post-title" style="font-size:17px">${p.title}</div><div class="post-desc">${p.desc}</div><div class="meta">${p.author} · ${p.time}</div></div>
+      </div>`).join(""):`<div class="empty">暂无收藏内容</div>`}
+    </div>
+  `,false);
+}
+function historyPage(){
+  const hs=state.history.map(postById);
+  return appShell(`
+    ${topbar("浏览记录","清空",true)}
+    <div class="list">${hs.map(postCard).join("")}</div>
+  `,false);
+}
+function feedbackPage(){
+  return appShell(`
+    ${topbar("帮助与反馈","",true)}
+    <div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px"><div class="row-icon">?</div><div><div class="row-title">常见问题</div><div class="row-sub">查看热门问题，快速找到解决方法</div></div><div class="chev" style="margin-left:auto">›</div></div>
+    <div class="section-title"><span>问题类型</span></div>
+    <div class="tabs"><span class="tab active">💡 功能建议</span><span class="tab">🛡 内容举报</span><span class="tab">❔ 使用问题</span></div>
+    <div class="form-card">
+      <div class="label">问题类型 *</div><select><option>请选择问题类型</option><option>功能建议</option><option>内容举报</option><option>使用问题</option></select>
+      <div class="label">问题描述 *</div><textarea id="fb" placeholder="请详细描述你遇到的问题或建议，我们会尽快处理"></textarea>
+      <div class="label">上传截图（选填）</div><button class="btn gray">📷 上传截图</button>
+      <div class="actions"><button class="btn full" onclick="submitFeedback()">提交反馈</button></div>
+    </div>
+  `,false);
+}
+function submitFeedback(){
+  const v=$("fb").value.trim();
+  if(!v){toast("请填写问题描述");return;}
+  toast("反馈已提交");
+  setPage("my");
+}
+function settingsPage(){
+  return appShell(`
+    ${topbar("设置","",true)}
+    <div class="form-card menu">
+      ${[
+        ["🛡","账号与安全","修改密码、绑定手机、账号安全管理"],
+        ["👤","个人资料","编辑头像、昵称、简介等个人信息"],
+        ["🔔","通知设置","管理系统通知、消息提醒方式"],
+        ["🔒","隐私设置","管理隐私权限、谁可以看见我的内容"],
+        ["💚","内容偏好","管理推荐偏好、感兴趣的话题"]
+      ].map(r=>`<div class="row"><div class="row-icon">${r[0]}</div><div class="row-main"><div class="row-title">${r[1]}</div><div class="row-sub">${r[2]}</div></div><div class="chev">›</div></div>`).join("")}
+    </div>
+    <button class="btn outline full" onclick="showLogin()">退出登录</button>
+  `,false);
+}
+function render(data={}){
+  const app=$("app");
+  let html="";
+  switch(state.current){
+    case "home": html=homePage(); break;
+    case "search": html=searchPage(); break;
+    case "forum": html=forumPage(); break;
+    case "zones": html=zonesPage(); break;
+    case "detail": html=detailPage(data); break;
+    case "messages": html=messagesPage(); break;
+    case "publish": html=publishPage(); break;
+    case "publishForm": html=publishForm(); break;
+    case "drafts": html=draftsPage(); break;
+    case "my": html=myPage(); break;
+    case "myPosts": html=myPostsPage(); break;
+    case "favorites": html=favoritesPage(); break;
+    case "history": html=historyPage(); break;
+    case "feedback": html=feedbackPage(); break;
+    case "settings": html=settingsPage(); break;
+    default: html=homePage();
+  }
+  app.innerHTML=html;
+}
+function showLogin(){
+  const app=$("app");
+  app.innerHTML=`<div class="login-overlay">
+    <div class="login-logo">☘</div>
+    <h1>知行社</h1>
+    <p>连接知识，启发成长。<br/>一个轻量、清爽的知识社区小程序。</p>
+    <button class="btn full" onclick="login()">微信一键登录</button>
+    <div class="notice">登录后可使用发布、收藏、评论、消息通知和个人内容管理等功能。</div>
+    <button class="btn gray full" onclick="login()">先体验原型</button>
+  </div>`;
+}
+function login(){
+  state.navStack = [];
+  state.previous = "home";
+  state.current = "home";
+  state.lastData = {};
+  render();
+  toast("登录成功");
+}
+showLogin();
+</script>
+</body>
+</html>
